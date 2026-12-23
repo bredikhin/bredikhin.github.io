@@ -1,16 +1,17 @@
 ---
 import Layout from '../components/Layout.astro';
+import { site } from '../data/site';
 ---
 
-<Layout title="404 - Page Not Found" description="The page you're looking for doesn't exist.">
-  <div id="main">
-    <section>
-      <header className="major">
-        <h1>404</h1>
-        <h2>Page Not Found</h2>
-      </header>
-      <p>The page you're looking for doesn't exist.</p>
-      <p><a href="/">← Go back home</a></p>
-    </section>
+<Layout
+  title={`Page not found, ${site.profile.name}`}
+  description="There is no page at this address."
+  noindex
+>
+  <div class="not-found">
+    <p class="meta">404</p>
+    <h1>Page not found</h1>
+    <p>There is no page at this address. Everything on this site is on the home page.</p>
+    <p><a href="/">Go to the home page</a></p>
   </div>
 </Layout>

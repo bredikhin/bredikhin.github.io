@@ -1,37 +1,96 @@
 ---
-import '../assets/scss/main.scss';
+import '../styles/global.css';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
+import { site } from '../data/site';
 
 export interface Props {
-  title?: string;
-  description?: string;
+  title: string;
+  description: string;
+  noindex?: boolean;
 }
 
-const { title = "Ruslan Bredikhin", description = "Senior software developer from Montreal, Canada" } = Astro.props;
+const { title, description, noindex = false } = Astro.props;
+const { profile, links } = site;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const home = new URL('/', Astro.site).href;
+const ogImage = new URL('/og.png', Astro.site).href;
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.title,
+  url: home,
+  sameAs: links.map((link) => link.url),
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: profile.address.locality,
+    addressRegion: profile.address.region,
+    addressCountry: profile.address.country,
+  },
+};
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="description" content={description} />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="/images/website-icon.png" />
-    <link rel="apple-touch-icon" href="/images/website-icon.png" />
-    <meta name="generator" content={Astro.generator} />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F1012" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Set the theme before first paint: the saved choice, else the system's.
+      (() => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {}
+        const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme =
+          saved === 'dark' || saved === 'light' ? saved : dark ? 'dark' : 'light';
+      })();
+    </script>
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/website-icon.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/images/website-icon.png" />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="sitemap" href="/sitemap-index.xml" />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={profile.name} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={`${profile.name}, ${profile.title}`} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={ogImage} />
+          <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+        </>
+      )
+    }
   </head>
   <body>
-    <div class="modern-layout">
-      <Header />
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
       <slot />
-      <Footer />
-    </div>
-    <script src="/src/scripts/main.js"></script>
+    </main>
+    <Footer />
   </body>
 </html>

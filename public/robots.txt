@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.ruslanbredikhin.com/sitemap-index.xml
