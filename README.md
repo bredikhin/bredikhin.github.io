@@ -1,44 +1,24 @@
-# Astro Migration - Ruslan Bredikhin Portfolio
+# ruslanbredikhin.com
 
-This is the migrated version of the portfolio site from Gatsby to Astro.
+Personal site of Ruslan Bredikhin: a single static page built with [Astro](https://astro.build).
 
-## Features
+## Edit the content
 
-- ⚡ **Lightning fast** - Static generation with minimal JavaScript
-- 🔍 **SEO optimized** - Built-in meta tags and structured data
-- 📱 **Responsive** - Mobile-first design
-- 🚀 **GitHub Pages ready** - Easy deployment
+All content is in `src/data/site.ts`. When it changes, set `updated` to the current month. If the
+name, title or headline changes, run `npm run og` to regenerate the social image and commit it.
 
-## Development
+## Develop
+
+Needs the Node.js version in `.nvmrc`.
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
-
-# Deploy to GitHub Pages
-npm run deploy
+npm ci
+npm run dev      # development server
+npm run check    # type check
+npm run build    # build to dist/
+npm run preview  # serve the build
 ```
 
-## Migration Notes
+## Deploy
 
-- Converted React components to Astro components
-- Maintained all original styling and functionality
-- Added proper SEO meta tags
-- Configured for static export to GitHub Pages
-- Preserved all client logos and assets
-
-## Performance Improvements
-
-- Zero JavaScript by default (only loads when needed)
-- Optimized asset loading
-- Faster build times
-- Better Core Web Vitals scores
+GitHub Actions builds every pull request. A push to `master` publishes to GitHub Pages.
